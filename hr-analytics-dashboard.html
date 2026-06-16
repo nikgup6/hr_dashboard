@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Analytics | Busting the Myth — Employee Wellbeing as Investment</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  /* ===== DESIGN TOKENS ===== */
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --border: rgba(0,0,0,0.07);
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+    --accent: #2563EB;
+    --accent-2: #7C3AED;
+    --gold: #D97706;
+    --gold-light: #FEF3C7;
+    --success: #059669;
+    --success-light: #D1FAE5;
+    --danger: #DC2626;
+    --danger-light: #FEE2E2;
+    --warning: #D97706;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.07), 0 2px 6px rgba(0,0,0,0.04);
+    --shadow-lg: 0 20px 40px rgba(0,0,0,0.08), 0 8px 16px rgba(0,0,0,0.04);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --radius-lg: 28px;
+    --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  [data-theme="dark"] {
+    --bg: #0F172A;
+    --surface: #1E293B;
+    --surface-2: #263349;
+    --border: rgba(255,255,255,0.07);
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --accent: #38BDF8;
+    --accent-2: #A78BFA;
+    --gold: #F59E0B;
+    --gold-light: rgba(245,158,11,0.15);
+    --success: #10B981;
+    --success-light: rgba(16,185,129,0.15);
+    --danger: #EF4444;
+    --danger-light: rgba(239,68,68,0.15);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+    --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+  }
+
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, 'Inter', BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    transition: background 0.4s ease, color 0.4s ease;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== NAVBAR ===== */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 64px;
+    background: rgba(248,250,252,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: var(--transition);
+  }
+  [data-theme="dark"] .navbar {
+    background: rgba(15,23,42,0.85);
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 15px; color: var(--text-primary);
+    text-decoration: none;
+  }
+  .nav-brand .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #F97316);
+    box-shadow: 0 0 0 3px var(--gold-light);
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 4px;
+    list-style: none;
+  }
+  .nav-links a {
+    display: flex; align-items: center;
+    padding: 6px 14px; border-radius: 8px;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--text-primary);
+    background: var(--surface-2);
+  }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .theme-toggle {
+    width: 40px; height: 40px; border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer; display: grid; place-items: center;
+    font-size: 16px; transition: var(--transition);
+    color: var(--text-secondary);
+  }
+  .theme-toggle:hover { background: var(--surface-2); color: var(--text-primary); }
+
+  /* ===== LAYOUT ===== */
+  .page { padding-top: 64px; }
+  .section {
+    padding: 80px 48px;
+    max-width: 1400px; margin: 0 auto;
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .section.visible { opacity: 1; transform: translateY(0); }
+  .section-header { margin-bottom: 48px; }
+  .section-eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: 800; letter-spacing: -0.03em;
+    color: var(--text-primary); line-height: 1.15;
+  }
+  .section-subtitle {
+    font-size: 16px; color: var(--text-secondary);
+    margin-top: 10px; max-width: 600px;
+  }
+  .section-rule {
+    width: 48px; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold), #F97316);
+    margin-top: 16px;
+  }
+
+  /* ===== HERO SECTION ===== */
+  .hero {
+    min-height: calc(100vh - 64px);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 80px 48px; max-width: 1400px; margin: 0 auto;
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--gold-light); color: var(--gold);
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 6px 14px; border-radius: 100px;
+    border: 1px solid rgba(217,119,6,0.2); margin-bottom: 28px;
+  }
+  .hero-title {
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 900; letter-spacing: -0.04em;
+    line-height: 1.05; color: var(--text-primary);
+    max-width: 900px;
+  }
+  .hero-title .strike {
+    text-decoration: line-through; color: var(--danger);
+    text-decoration-thickness: 3px;
+    text-decoration-color: rgba(220,38,38,0.6);
+  }
+  .hero-title .highlight {
+    background: linear-gradient(135deg, var(--gold), #F97316);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 20px; color: var(--text-secondary);
+    margin-top: 20px; max-width: 580px; line-height: 1.6;
+  }
+  .hero-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px; margin-top: 56px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+    position: relative; overflow: hidden;
+    cursor: default;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold), #F97316);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .kpi-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .kpi-card:hover::before { transform: scaleX(1); }
+  .kpi-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-size: 32px; font-weight: 800; letter-spacing: -0.03em;
+    color: var(--gold); line-height: 1;
+  }
+  .kpi-desc {
+    font-size: 12px; color: var(--text-secondary); margin-top: 6px; line-height: 1.4;
+  }
+  .kpi-source {
+    font-size: 10px; color: var(--text-muted); margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* ===== GRID LAYOUTS ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+  }
+  .card:hover { box-shadow: var(--shadow-lg); }
+  .card-dark {
+    background: #1a2744;
+    color: #fff;
+    border: none;
+  }
+  [data-theme="dark"] .card-dark { background: #0d1730; }
+  .card-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-big-number {
+    font-size: 52px; font-weight: 900; letter-spacing: -0.04em;
+    color: var(--gold); line-height: 1;
+  }
+  .card-big-label {
+    font-size: 14px; color: var(--text-secondary); margin-top: 8px;
+  }
+
+  /* ===== STAT BADGE ===== */
+  .stat-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 100px; font-size: 12px; font-weight: 600;
+  }
+  .stat-badge.up { background: var(--success-light); color: var(--success); }
+  .stat-badge.down { background: var(--danger-light); color: var(--danger); }
+
+  /* ===== ROI CARDS ===== */
+  .roi-card {
+    background: #1a2744;
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    position: relative; overflow: hidden;
+    transition: var(--transition);
+  }
+  [data-theme="dark"] .roi-card { background: #0d1730; border: 1px solid rgba(255,255,255,0.06); }
+  .roi-card:hover { transform: translateY(-4px); }
+  .roi-card-glow {
+    position: absolute; top: -40px; right: -40px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(217,119,6,0.25) 0%, transparent 70%);
+  }
+  .roi-big { font-size: 56px; font-weight: 900; color: var(--gold); letter-spacing: -0.04em; line-height: 1; }
+  .roi-label { color: rgba(255,255,255,0.7); font-size: 15px; margin-top: 8px; }
+  .roi-source { color: rgba(255,255,255,0.35); font-size: 11px; margin-top: 10px; font-style: italic; }
+
+  /* ===== RESEARCH CARDS ===== */
+  .research-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+  }
+  .research-card-header {
+    background: #1a2744; color: #fff;
+    padding: 18px 24px; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; gap: 10px;
+  }
+  [data-theme="dark"] .research-card-header { background: #0d1730; }
+  .research-card-header .org { color: var(--gold); }
+  .research-card-body { padding: 24px; }
+  .research-stat {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .research-stat:last-child { border-bottom: none; padding-bottom: 0; }
+  .research-stat-num {
+    font-size: 22px; font-weight: 800; color: var(--gold);
+    letter-spacing: -0.02em; min-width: 56px; line-height: 1;
+  }
+  .research-stat-text { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+  .research-takeaway {
+    background: var(--surface-2); border-radius: 10px;
+    padding: 14px 16px; margin-top: 16px;
+    font-size: 13px; color: var(--text-secondary);
+    border-left: 3px solid var(--gold);
+  }
+
+  /* ===== THEORY CARDS ===== */
+  .theory-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow-md);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .theory-card:hover { box-shadow: var(--shadow-lg); }
+  .theory-header {
+    background: #1a2744; color: #fff;
+    padding: 18px 24px;
+  }
+  [data-theme="dark"] .theory-header { background: #0d1730; }
+  .theory-num { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; }
+  .theory-name { font-size: 16px; font-weight: 700; margin-top: 4px; }
+  .theory-author { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .theory-body { padding: 24px; }
+  .theory-core { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; }
+  .theory-apps { list-style: none; }
+  .theory-apps li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; color: var(--text-secondary);
+    padding: 6px 0;
+  }
+  .theory-apps li::before {
+    content: ''; display: block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold); flex-shrink: 0; margin-top: 5px;
+  }
+  .theory-apps li strong { color: var(--text-primary); }
+
+  /* ===== CASE STUDY ===== */
+  .case-hero {
+    background: #1a2744;
+    border-radius: var(--radius-lg);
+    padding: 40px; color: #fff;
+    position: relative; overflow: hidden;
+  }
+  [data-theme="dark"] .case-hero { background: #0d1730; border: 1px solid rgba(255,255,255,0.06); }
+  .case-hero-bg {
+    position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(217,119,6,0.2) 0%, transparent 70%);
+  }
+  .case-company { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .case-title { font-size: 22px; font-weight: 800; margin-bottom: 16px; }
+  .case-desc { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.6; }
+  .case-metric-box {
+    background: rgba(255,255,255,0.07); border-radius: 14px;
+    padding: 24px; margin-top: 24px;
+  }
+  .case-metric-val { font-size: 40px; font-weight: 900; color: var(--gold); letter-spacing: -0.03em; }
+  .case-metric-label { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+  .case-calc { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 8px; font-style: italic; }
+
+  /* ===== VERDICT TABLE ===== */
+  .verdict-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .verdict-table th {
+    padding: 16px 20px; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .verdict-table th:first-child { color: var(--text-muted); text-align: left; }
+  .verdict-table th.cost-col { background: rgba(220,38,38,0.12); color: var(--danger); border-radius: 12px 12px 0 0; }
+  .verdict-table th.gain-col { background: rgba(5,150,105,0.12); color: var(--success); border-radius: 12px 12px 0 0; }
+  .verdict-table td {
+    padding: 16px 20px; font-size: 14px; border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+  .verdict-table tr:last-child td { border-bottom: none; }
+  .verdict-table tbody tr:hover td { background: var(--surface-2); }
+  .verdict-table td:first-child { font-weight: 600; color: var(--text-primary); }
+  .verdict-table td.cost-val { color: var(--danger); font-weight: 600; }
+  .verdict-table td.gain-val { color: var(--success); font-weight: 600; }
+  .verdict-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-md);
+  }
+
+  /* ===== BLOCKQUOTE ===== */
+  .insight-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: var(--radius-sm);
+    padding: 20px 24px;
+    font-size: 15px; color: var(--text-secondary); line-height: 1.7;
+    box-shadow: var(--shadow-sm);
+  }
+  .insight-block strong { color: var(--text-primary); }
+
+  /* ===== CALLOUT BANNER ===== */
+  .callout {
+    background: #1a2744; border-radius: var(--radius);
+    padding: 32px 40px; color: #fff;
+    font-size: 18px; line-height: 1.6; text-align: center;
+  }
+  [data-theme="dark"] .callout { background: #0d1730; border: 1px solid rgba(255,255,255,0.06); }
+  .callout strong { color: var(--gold); }
+
+  /* ===== CHART CONTAINERS ===== */
+  .chart-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+  .chart-title { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 20px; }
+  .chart-canvas-wrap { position: relative; }
+
+  /* ===== VERDICT TOGGLE ===== */
+  .view-toggle {
+    display: flex; background: var(--surface-2); border-radius: 10px;
+    padding: 4px; gap: 2px; width: fit-content; margin-bottom: 24px;
+  }
+  .view-btn {
+    padding: 7px 16px; border-radius: 7px; border: none;
+    background: transparent; cursor: pointer; font-size: 13px; font-weight: 600;
+    color: var(--text-secondary); transition: var(--transition);
+  }
+  .view-btn.active {
+    background: var(--surface); color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ===== MASLOW PYRAMID ===== */
+  .pyramid-wrap {
+    display: flex; flex-direction: column; gap: 6px; align-items: center;
+    padding: 32px 0;
+  }
+  .pyramid-level {
+    display: flex; align-items: center;
+    border-radius: 10px; padding: 12px 24px;
+    cursor: pointer; transition: var(--transition);
+    position: relative;
+  }
+  .pyramid-level:hover { transform: scale(1.02); }
+  .pyramid-level-name { font-weight: 700; font-size: 15px; color: #fff; }
+  .pyramid-level-app { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-bar-wrap { margin-bottom: 16px; }
+  .progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; color: var(--text-secondary); }
+  .progress-val { font-weight: 700; color: var(--text-primary); }
+  .progress-track { height: 8px; background: var(--surface-2); border-radius: 100px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 100px; transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); width: 0; }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    background: #1a2744; color: rgba(255,255,255,0.6);
+    padding: 56px 48px; text-align: center;
+  }
+  [data-theme="dark"] .footer { background: #0d1730; }
+  .footer-quote {
+    font-size: 20px; color: #fff; line-height: 1.6;
+    max-width: 720px; margin: 0 auto 24px; font-style: italic;
+    font-weight: 400;
+  }
+  .footer-quote strong { color: var(--gold); font-style: normal; }
+  .footer-meta { font-size: 13px; margin-top: 16px; }
+
+  /* ===== WELLBEING DONUT ===== */
+  .donut-group {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center;
+  }
+  .donut-stats { display: flex; flex-direction: column; gap: 16px; }
+  .donut-stat { display: flex; align-items: center; gap: 12px; }
+  .donut-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .donut-stat-text { font-size: 14px; color: var(--text-secondary); }
+  .donut-stat-text strong { color: var(--text-primary); font-size: 18px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .section { padding: 56px 24px; }
+    .hero { padding: 56px 24px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .hero-kpis { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+    .navbar { padding: 0 20px; }
+    .footer { padding: 48px 24px; }
+    .donut-group { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .hero-kpis { grid-template-columns: 1fr 1fr; }
+    .kpi-value { font-size: 24px; }
+  }
+
+  /* ===== SCROLL INDICATOR ===== */
+  .scroll-indicator {
+    position: fixed; bottom: 32px; right: 32px; z-index: 50;
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: var(--shadow-md); cursor: pointer;
+    display: grid; place-items: center;
+    color: var(--text-secondary); font-size: 18px;
+    transition: var(--transition);
+    opacity: 0; pointer-events: none;
+  }
+  .scroll-indicator.show { opacity: 1; pointer-events: auto; }
+  .scroll-indicator:hover { background: var(--surface-2); color: var(--text-primary); }
+
+  /* ===== ANIMATE COUNTERS ===== */
+  .counter { display: inline-block; }
+
+  /* ===== SECTION DIVIDERS ===== */
+  .section-divider {
+    height: 1px; background: var(--border);
+    max-width: 1400px; margin: 0 auto;
+  }
+
+  /* ===== INLINE METRIC ===== */
+  .inline-metrics { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 24px; }
+  .inline-metric-val { font-size: 36px; font-weight: 900; color: var(--gold); letter-spacing: -0.03em; }
+  .inline-metric-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* highlight box */
+  .highlight-box {
+    background: #1a2744; border-radius: 14px; padding: 24px 28px; color: #fff;
+  }
+  [data-theme="dark"] .highlight-box { background: #0d1730; border: 1px solid rgba(255,255,255,0.08); }
+  .highlight-box .big-num { font-size: 48px; font-weight: 900; color: var(--gold); letter-spacing: -0.03em; line-height: 1; }
+  .highlight-box .label { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="#hero" class="nav-brand">
+    <div class="dot"></div>
+    HR Analytics 2026
+  </a>
+  <ul class="nav-links">
+    <li><a href="#india" class="active">India Context</a></li>
+    <li><a href="#roi">ROI Numbers</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#psychology">Psychology</a></li>
+    <li><a href="#cases">Case Studies</a></li>
+    <li><a href="#verdict">Verdict</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="page">
+<section id="hero" class="hero section visible" style="opacity:1;transform:none">
+  <div class="hero-badge">
+    <span>HR Analytics · 10-Group Presentation · 2026</span>
+  </div>
+  <h1 class="hero-title">
+    Busting the<br>
+    <span class="strike">Myth</span><br>
+    <span class="highlight">Wellbeing = Investment</span>
+  </h1>
+  <p class="hero-sub">
+    Employee wellbeing programs are <em>not</em> a cost. An evidence-based analysis across India's workforce, global research, and real-world ROI data proves the case unambiguously.
+  </p>
+  <div class="hero-kpis">
+    <div class="kpi-card">
+      <div class="kpi-label">National LFPR</div>
+      <div class="kpi-value" data-target="60.1" data-suffix="%">0%</div>
+      <div class="kpi-desc">India's labour force participation rate (2023–24)</div>
+      <div class="kpi-source">PLFS Annual Report, NSO 2024</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Worker Population Ratio</div>
+      <div class="kpi-value" data-target="58.2" data-suffix="%↑">0%</div>
+      <div class="kpi-desc">Up from prior years — more Indians in workforce</div>
+      <div class="kpi-source">PLFS 2023–24</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Urban LFPR Rise</div>
+      <div class="kpi-value" style="font-size:22px;letter-spacing:-0.01em">47.6%→52%</div>
+      <div class="kpi-desc">Sustained urban workforce participation growth (2017–24)</div>
+      <div class="kpi-source">PLFS 2023–24</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Thriving Employees</div>
+      <div class="kpi-value" data-target="24" data-suffix="%">0%</div>
+      <div class="kpi-desc">Only 24% of Indian workers are "thriving" at work</div>
+      <div class="kpi-source">Forrester / Indeed, 2023</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Wellbeing Expectations</div>
+      <div class="kpi-value" data-target="78" data-suffix="%">0%</div>
+      <div class="kpi-desc">Say wellbeing expectations are same or higher than last year</div>
+      <div class="kpi-source">Forrester / Indeed, 2023</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Positive ROI Rate</div>
+      <div class="kpi-value" data-target="95" data-suffix="%">0%</div>
+      <div class="kpi-desc">Companies measuring wellness ROI report positive returns</div>
+      <div class="kpi-source">Wellhub / Gympass, 2024</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg. Wellness ROI</div>
+      <div class="kpi-value">6:1</div>
+      <div class="kpi-desc">Average return on employee wellness program investment</div>
+      <div class="kpi-source">Zippia / Wellable, 2023</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Global Productivity Loss</div>
+      <div class="kpi-value" style="font-size:28px">$8T</div>
+      <div class="kpi-desc">Annual global loss from poor employee health</div>
+      <div class="kpi-source">World Economic Forum</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- INDIA CONTEXT -->
+<section id="india" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">India Context</div>
+    <h2 class="section-title">The Indian Workforce at a Turning Point</h2>
+    <p class="section-subtitle">What the Periodic Labour Force Survey (PLFS) data tells us about India's 500M+ workforce.</p>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="grid-2" style="gap:28px;margin-bottom:28px">
+    <div>
+      <div class="grid-3" style="margin-bottom:24px">
+        <div class="card" style="padding:24px 20px">
+          <div class="kpi-label">National LFPR 2023-24</div>
+          <div style="font-size:38px;font-weight:900;color:var(--gold);letter-spacing:-0.03em">60.1%</div>
+        </div>
+        <div class="card" style="padding:24px 20px">
+          <div class="kpi-label">Worker Pop. Ratio</div>
+          <div style="font-size:38px;font-weight:900;color:var(--gold);letter-spacing:-0.03em">58.2%↑</div>
+        </div>
+        <div class="card" style="padding:24px 20px">
+          <div class="kpi-label">Urban LFPR Rise</div>
+          <div style="font-size:20px;font-weight:900;color:var(--gold);letter-spacing:-0.01em;line-height:1.2">47.6%→52.0%</div>
+        </div>
+      </div>
+      <div class="insight-block">
+        With <strong>500M+ workers</strong>, India is on the cusp of becoming the world's most populous and one of its most productive economies. A <strong>stressed, disengaged</strong> workforce is a productivity liability, not an asset.
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="background:#1a2744;padding:20px 24px;color:#fff">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px">The Wellbeing Crisis</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.5)">Forrester Consulting / Indeed (2023) · 2,132 Indian employees surveyed</div>
+      </div>
+      <div style="padding:28px">
+        <div style="display:flex;align-items:center;gap:20px;background:var(--surface-2);border-radius:14px;padding:20px;margin-bottom:20px">
+          <div style="font-size:52px;font-weight:900;color:var(--gold);letter-spacing:-0.03em;flex-shrink:0">24%</div>
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.5">of Indian employees are <strong style="color:var(--text-primary)">"thriving"</strong> at work — nearly on par with the dismal global average of 25%</div>
+        </div>
+        <div class="grid-2" style="gap:16px">
+          <div class="card" style="padding:20px;text-align:center">
+            <div style="font-size:36px;font-weight:900;color:var(--gold)">76%</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">report low wellbeing levels, affecting performance & retention</div>
+          </div>
+          <div class="card" style="padding:20px;text-align:center">
+            <div style="font-size:36px;font-weight:900;color:var(--gold)">78%</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">say wellbeing expectations are rising, yet most feel it's not a leadership priority</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-block">
+    <strong>Key Insight:</strong> Employees who thrive cite <strong>energy at work, inclusive environments, and managerial support</strong> as the top wellbeing drivers — yet most feel wellbeing is <strong>not a leadership priority</strong>.
+  </div>
+
+  <div style="margin-top:36px">
+    <div class="chart-wrap">
+      <div class="chart-title">Indian Workforce Wellbeing Snapshot — Forrester/Indeed 2023</div>
+      <div class="donut-group">
+        <div class="chart-canvas-wrap" style="max-width:260px;margin:0 auto">
+          <canvas id="wellbeingDonut" height="260"></canvas>
+        </div>
+        <div class="donut-stats">
+          <div class="donut-stat">
+            <div class="donut-dot" style="background:var(--gold)"></div>
+            <div class="donut-stat-text">
+              <strong>24%</strong> Thriving at work
+            </div>
+          </div>
+          <div class="donut-stat">
+            <div class="donut-dot" style="background:var(--danger)"></div>
+            <div class="donut-stat-text">
+              <strong>76%</strong> Low wellbeing — not thriving
+            </div>
+          </div>
+          <div style="padding:14px;background:var(--surface-2);border-radius:10px;margin-top:8px">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">COMPARISON</div>
+            <div class="progress-bar-wrap">
+              <div class="progress-label"><span>India Thriving</span><span class="progress-val">24%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="background:var(--gold)" data-width="24"></div></div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-label"><span>Global Average Thriving</span><span class="progress-val">25%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="background:var(--accent-2)" data-width="25"></div></div>
+            </div>
+            <div class="progress-bar-wrap" style="margin-bottom:0">
+              <div class="progress-label"><span>Active Job-Seeking (Gallup)</span><span class="progress-val">52%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="background:var(--danger)" data-width="52"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ROI NUMBERS -->
+<section id="roi" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">ROI Numbers</div>
+    <h2 class="section-title">The Numbers That Bust the Myth</h2>
+    <p class="section-subtitle">The math is unambiguous. Wellbeing programs are a compounding investment, not a sunk cost.</p>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="roi-card">
+      <div class="roi-card-glow"></div>
+      <div class="roi-big">4:1</div>
+      <div class="roi-label">ROI from Wellbeing Programs</div>
+      <div class="roi-source">World Economic Forum</div>
+    </div>
+    <div class="roi-card">
+      <div class="roi-card-glow"></div>
+      <div class="roi-big">6:1</div>
+      <div class="roi-label">Average Wellness Program ROI</div>
+      <div class="roi-source">Zippia / Wellable, 2023</div>
+    </div>
+    <div class="roi-card">
+      <div class="roi-card-glow"></div>
+      <div class="roi-big">95%</div>
+      <div class="roi-label">of companies see positive ROI when measuring wellness programs</div>
+      <div class="roi-source">Companies measuring wellness ROI</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:36px">
+    <div class="card" style="display:flex;align-items:center;gap:24px">
+      <div style="font-size:40px;color:var(--gold)">£</div>
+      <div>
+        <div style="font-size:36px;font-weight:900;color:var(--gold);letter-spacing:-0.03em">£5 Return</div>
+        <div style="font-size:15px;font-weight:600;color:var(--text-primary);margin-top:4px">per £1 invested in mental health</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Deloitte UK Mental Health & Employers Report, 2022</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;align-items:center;gap:24px">
+      <div style="font-size:40px;color:var(--gold)">$</div>
+      <div>
+        <div style="font-size:36px;font-weight:900;color:var(--gold);letter-spacing:-0.03em">$2 Return</div>
+        <div style="font-size:15px;font-weight:600;color:var(--text-primary);margin-top:4px">per $1 invested in wellness programs</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Wellhub / Gympass, 2024</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">ROI Comparison — Wellbeing Investment Returns by Source</div>
+    <div class="chart-canvas-wrap">
+      <canvas id="roiBar" height="280"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-block" style="margin-top:24px">
+    <strong>The math is unambiguous.</strong> Wellbeing programs are not a sunk cost — they are a <strong>compounding investment</strong>. Returns come as productivity gains, healthcare cost reductions, lower attrition, and stronger employer branding.
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- RESEARCH -->
+<section id="research" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Research Insights</div>
+    <h2 class="section-title">What the Research Says</h2>
+    <p class="section-subtitle">Four independent research bodies. One convergent conclusion.</p>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px">
+    <!-- SHRM -->
+    <div class="research-card">
+      <div class="research-card-header">
+        <span class="org">SHRM India (2023)</span> — Financial Stress & Attrition
+      </div>
+      <div class="research-card-body">
+        <div class="research-stat">
+          <div class="research-stat-num">40%</div>
+          <div class="research-stat-text">more likely to seek a new job within 12 months — financially anxious employees</div>
+        </div>
+        <div class="research-stat">
+          <div class="research-stat-num">11–14</div>
+          <div class="research-stat-text">productive hours lost per month per stressed worker (NASSCOM, cited by SHRM India)</div>
+        </div>
+        <div class="research-stat">
+          <div class="research-stat-num">15–25%</div>
+          <div class="research-stat-text">drop in early-tenure attrition with structured financial wellness programs</div>
+        </div>
+        <div class="research-stat">
+          <div class="research-stat-num">10–15%</div>
+          <div class="research-stat-text">rise in engagement scores with financial wellness programs</div>
+        </div>
+        <div class="research-takeaway">
+          The cost of attrition far exceeds the cost of prevention. SHRM India's data makes the math simple — wellbeing programs pay for themselves through retention alone.
+        </div>
+      </div>
+    </div>
+
+    <!-- DELOITTE -->
+    <div class="research-card">
+      <div class="research-card-header">
+        <span class="org">Deloitte Human Capital Trends (2024)</span> — 14,000 leaders, 95 countries
+      </div>
+      <div class="research-card-body">
+        <div class="research-stat">
+          <div class="research-stat-num">48%</div>
+          <div class="research-stat-text">of workers are burned out — making burnout a mainstream business risk, not a fringe issue</div>
+        </div>
+        <div class="research-stat">
+          <div class="research-stat-num">53%</div>
+          <div class="research-stat-text">of managers are burned out — leadership is also at risk</div>
+        </div>
+        <div class="research-stat">
+          <div class="research-stat-num">2×</div>
+          <div class="research-stat-text">more likely to achieve superior business outcomes with meaningful human performance investment</div>
+        </div>
+        <div class="research-stat">
+          <div class="research-stat-num">2.1×</div>
+          <div class="research-stat-text">more likely to meet or exceed financial targets when measuring Human Capital ROI</div>
+        </div>
+        <div class="research-takeaway">
+          Cutting corners on workforce wellbeing backfires. Human-first investment directly predicts financial outperformance.
+        </div>
+      </div>
+    </div>
+
+    <!-- WEF -->
+    <div class="research-card">
+      <div class="research-card-header">
+        <span class="org">World Economic Forum</span> — The $8 Trillion Problem
+      </div>
+      <div class="research-card-body">
+        <div class="highlight-box" style="margin-bottom:16px">
+          <div class="big-num">$8 Trillion</div>
+          <div class="label">annual global productivity loss from poor employee health</div>
+        </div>
+        <div class="research-stat">
+          <div class="research-stat-num">4:1</div>
+          <div class="research-stat-text">ROI delivered by workplaces that actively promote wellbeing</div>
+        </div>
+        <div class="research-stat">
+          <div class="research-stat-num">$2.4T</div>
+          <div class="research-stat-text">could be added to the global economy by 2030 through wellbeing investment</div>
+        </div>
+        <div class="research-stat">
+          <div class="research-stat-num">20M</div>
+          <div class="research-stat-text">employee data points in Oxford research showing highest wellbeing scores consistently outperform stock market indexes</div>
+        </div>
+        <div class="research-takeaway">
+          The question is not whether to invest — it's whether businesses can afford to keep paying the $8T price tag of neglect.
+        </div>
+      </div>
+    </div>
+
+    <!-- GPTW -->
+    <div class="research-card">
+      <div class="research-card-header">
+        <span class="org">Great Place to Work India (2024)</span> — Culture as Competitive Advantage
+      </div>
+      <div class="research-card-body">
+        <div class="highlight-box" style="margin-bottom:16px">
+          <div class="big-num">~50% Less</div>
+          <div class="label">likely to consider leaving at GPTW Certified™ companies vs. non-certified peers</div>
+        </div>
+        <div class="research-stat">
+          <div class="research-stat-num">↑↑</div>
+          <div class="research-stat-text">Retention and employee advocacy are meaningfully higher in strong-culture organizations</div>
+        </div>
+        <div class="research-stat" style="border-bottom:none">
+          <div class="research-stat-num" style="font-size:13px;min-width:56px">2024</div>
+          <div class="research-stat-text">India's Great Mid-Size Workplaces 2024 confirms culture directly impacts business performance metrics</div>
+        </div>
+        <div class="research-takeaway">
+          In India's competitive talent market, wellbeing culture is a retention weapon. GPTW data shows certified companies outperform on the metrics that matter most.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    Both SHRM and Deloitte converge on one finding: <strong>organizations that invest in employee wellbeing consistently outperform</strong> those that treat it as a cost center — on retention, engagement, and financial metrics.
+  </div>
+
+  <!-- Research Chart -->
+  <div class="chart-wrap" style="margin-top:28px">
+    <div class="chart-title">Burnout Rates & Business Impact — Deloitte 2024 (% of respondents)</div>
+    <div class="chart-canvas-wrap">
+      <canvas id="burnoutBar" height="240"></canvas>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PSYCHOLOGY -->
+<section id="psychology" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Psychological Frameworks</div>
+    <h2 class="section-title">The Psychology Behind Wellbeing</h2>
+    <p class="section-subtitle">Why wellbeing investments yield business returns — the theoretical foundations that explain the mechanism.</p>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:28px">
+    <div class="theory-card">
+      <div class="theory-header">
+        <div class="theory-num">Theory 1</div>
+        <div class="theory-name">Maslow's Hierarchy of Needs</div>
+        <div class="theory-author">Abraham Maslow, 1943</div>
+      </div>
+      <div class="theory-body">
+        <div class="theory-core">
+          Employees cannot perform at peak — where <strong>creativity, innovation, and discretionary effort</strong> emerge — unless foundational needs are met. When organisations invest systematically, they unlock self-actualisation.
+        </div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px">Workplace Application</div>
+        <ul class="theory-apps">
+          <li><strong>Physiological:</strong> Physical wellness, healthcare, fitness programs</li>
+          <li><strong>Safety:</strong> Mental health & financial wellbeing programs</li>
+          <li><strong>Belonging:</strong> Team cohesion & inclusion initiatives</li>
+          <li><strong>Esteem:</strong> Recognition & achievement programs</li>
+          <li><strong>Result:</strong> Unlock self-actualisation → peak performance zone</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="theory-card">
+      <div class="theory-header">
+        <div class="theory-num">Theory 2</div>
+        <div class="theory-name">Self-Determination Theory</div>
+        <div class="theory-author">Deci & Ryan, 1985</div>
+      </div>
+      <div class="theory-body">
+        <div class="theory-core">
+          Three core psychological needs drive <strong>intrinsic motivation</strong> — the most powerful and sustained form. When supported through wellbeing programs, engagement increases dramatically.
+        </div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px">Workplace Application</div>
+        <ul class="theory-apps">
+          <li><strong>Autonomy:</strong> Flexible work and mental health support</li>
+          <li><strong>Competence:</strong> Learning & development opportunities</li>
+          <li><strong>Relatedness:</strong> Team wellbeing programs, inclusive cultures</li>
+          <li><strong>Why perks fail:</strong> Superficial benefits (free snacks, one-off events) don't address core psychological needs</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="theory-card">
+      <div class="theory-header">
+        <div class="theory-num">Theory 3</div>
+        <div class="theory-name">Conservation of Resources Theory</div>
+        <div class="theory-author">Hobfoll, 1989</div>
+      </div>
+      <div class="theory-body">
+        <div class="theory-core">
+          People seek to protect psychological resources (energy, confidence, social support). When depleted faster than replenished, <strong>burnout and turnover</strong> follow. Wellbeing programs act as "resource replenishment mechanisms."
+        </div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px">Resource Replenishment</div>
+        <ul class="theory-apps">
+          <li>Mental health support rebuilds emotional resources</li>
+          <li>Manageable workloads & recovery time restore energy</li>
+          <li>EAPs & counselling directly reduce burnout</li>
+          <li><strong>Explains:</strong> WEF's $8T productivity loss = mass resource depletion at scale</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="theory-card">
+      <div class="theory-header">
+        <div class="theory-num">Theory 4</div>
+        <div class="theory-name">Job Demands-Resources Model</div>
+        <div class="theory-author">Bakker & Demerouti, 2007</div>
+      </div>
+      <div class="theory-body">
+        <div class="theory-core">
+          Job <strong>demands</strong> (workload, conflict) consume energy → burnout. Job <strong>resources</strong> (autonomy, support) fuel motivation → engagement. Wellbeing programs systematically augment job resources.
+        </div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px">Resource Augmentation</div>
+        <ul class="theory-apps">
+          <li>Stress management reduces impact of high demands</li>
+          <li>Recognition, mentoring, flexible benefits = direct job resources</li>
+          <li>Wellbeing investment increases "resource buffer"</li>
+          <li><strong>Explains:</strong> Deloitte finding — human-first orgs are ~2x more likely to outperform</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maslow Pyramid Visual -->
+  <div class="card" style="overflow:hidden">
+    <div class="card-title">Maslow's Hierarchy — Organisational Mapping</div>
+    <div class="pyramid-wrap">
+      <div class="pyramid-level" style="background:linear-gradient(135deg,#7C3AED,#9D4EDD);width:55%;justify-content:center;flex-direction:column;text-align:center">
+        <div class="pyramid-level-name">Self-Actualisation</div>
+        <div class="pyramid-level-app">Peak performance, creativity, innovation</div>
+      </div>
+      <div class="pyramid-level" style="background:linear-gradient(135deg,#2563EB,#3B82F6);width:65%;justify-content:center;flex-direction:column;text-align:center">
+        <div class="pyramid-level-name">Esteem</div>
+        <div class="pyramid-level-app">Recognition & achievement programs</div>
+      </div>
+      <div class="pyramid-level" style="background:linear-gradient(135deg,#059669,#10B981);width:75%;justify-content:center;flex-direction:column;text-align:center">
+        <div class="pyramid-level-name">Belonging</div>
+        <div class="pyramid-level-app">Team cohesion & inclusion initiatives</div>
+      </div>
+      <div class="pyramid-level" style="background:linear-gradient(135deg,#D97706,#F59E0B);width:85%;justify-content:center;flex-direction:column;text-align:center">
+        <div class="pyramid-level-name">Safety</div>
+        <div class="pyramid-level-app">Mental health & financial wellbeing programs</div>
+      </div>
+      <div class="pyramid-level" style="background:linear-gradient(135deg,#DC2626,#EF4444);width:100%;justify-content:center;flex-direction:column;text-align:center">
+        <div class="pyramid-level-name">Physiological</div>
+        <div class="pyramid-level-app">Physical wellness, healthcare, fitness programs</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-block" style="margin-top:24px">
+    Both SDT and Maslow explain why <strong>systemic, needs-based investment</strong> succeeds where superficial perks fail — wellbeing must address fundamental human motivators. These frameworks provide the theoretical backbone for understanding why wellbeing programs deliver measurable ROI — they systematically protect and augment human resources.
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- CASE STUDIES -->
+<section id="cases" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Real-World Proof</div>
+    <h2 class="section-title">Stories From the Field</h2>
+    <p class="section-subtitle">Theory and data converge with real-world practice. These cases demonstrate how wellbeing investment translates directly into business returns.</p>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:28px">
+    <!-- Infosys -->
+    <div class="case-hero">
+      <div class="case-hero-bg"></div>
+      <div class="case-company">Case Study 1 · Infosys ESG Report 2023-24</div>
+      <div class="case-title">Wellbeing as a Retention Strategy in Indian IT</div>
+      <div class="case-desc">Indian IT sector faces <strong style="color:#fff">20–25% annual attrition</strong>. Each departure costs <strong style="color:#fff">6–9 months</strong> of salary in recruitment and retraining. At Infosys's scale, this represents thousands of crores in potential losses.</div>
+      <div class="case-metric-box">
+        <div class="case-metric-val">₹1,500 Crore</div>
+        <div class="case-metric-label">Potential savings from a 5 percentage point attrition reduction at 300,000 employees</div>
+        <div class="case-calc">Calculation: 300,000 employees × 5% attrition reduction × ₹10 lakh per replacement = ₹1,500 crore in savings. A wellbeing budget that achieves this is not a cost — it is a ₹1,500 crore investment.</div>
+      </div>
+    </div>
+
+    <!-- Marsh McLennan -->
+    <div class="case-hero">
+      <div class="case-hero-bg"></div>
+      <div class="case-company">Case Study 2 · SHRM (Marsh McLennan)</div>
+      <div class="case-title">Measurable Wellbeing ROI at Scale</div>
+      <div class="case-desc">Global professional services firm implemented <strong style="color:#fff">digital wellbeing tools</strong> for 20,000+ employees, with a measurable focus on improving productivity and work satisfaction.</div>
+      <div class="case-metric-box">
+        <div class="case-metric-val">20,000+</div>
+        <div class="case-metric-label">Employees covered by structured, technology-enabled wellbeing programs with quantifiable results</div>
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,0.6)">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0"></div>
+            Employee productivity metrics improved
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,0.6)">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0"></div>
+            Work satisfaction scores increased
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,0.6)">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0"></div>
+            Sick day reductions recorded
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROI Simulator -->
+  <div class="card">
+    <div class="card-title">
+      <span>Attrition Savings Calculator — Infosys Model</span>
+      <span style="font-size:10px;background:var(--gold-light);color:var(--gold);padding:3px 8px;border-radius:6px;font-weight:600">INTERACTIVE</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;align-items:center">
+      <div>
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:6px">Employees</label>
+        <input type="range" id="empSlider" min="10000" max="500000" value="300000" step="10000" style="width:100%;accent-color:var(--gold)">
+        <div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-top:4px" id="empVal">300,000</div>
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:6px">Attrition Reduction (%)</label>
+        <input type="range" id="attrSlider" min="1" max="10" value="5" style="width:100%;accent-color:var(--gold)">
+        <div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-top:4px" id="attrVal">5%</div>
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:6px">Replacement Cost (₹ lakh)</label>
+        <input type="range" id="costSlider" min="5" max="20" value="10" style="width:100%;accent-color:var(--gold)">
+        <div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-top:4px" id="costVal">₹10 lakh</div>
+      </div>
+    </div>
+    <div style="margin-top:28px;background:linear-gradient(135deg,rgba(217,119,6,0.1),rgba(249,115,22,0.08));border:1px solid rgba(217,119,6,0.2);border-radius:16px;padding:28px;text-align:center">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px">Potential Annual Savings</div>
+      <div style="font-size:48px;font-weight:900;color:var(--gold);letter-spacing:-0.04em" id="savingsResult">₹1,500 Crore</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:8px">This wellbeing investment is not a cost — it is a strategic return</div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:24px">
+    <strong>Common thread:</strong> Both cases show wellbeing investment shifts the narrative from "this is a cost" to <strong>"this is a performance lever"</strong> — scalable, measurable, and profitable.
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- VERDICT -->
+<section id="verdict" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">The Verdict</div>
+    <h2 class="section-title">Cost of Neglect vs. Return on Investment</h2>
+    <p class="section-subtitle">A definitive head-to-head. Every metric tells the same story.</p>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="view-toggle" style="margin-bottom:28px">
+    <button class="view-btn active" id="btnTable" onclick="switchView('table')">Table View</button>
+    <button class="view-btn" id="btnChart" onclick="switchView('chart')">Chart View</button>
+    <button class="view-btn" id="btnSummary" onclick="switchView('summary')">Executive Summary</button>
+  </div>
+
+  <!-- TABLE VIEW -->
+  <div id="viewTable">
+    <div class="verdict-wrap">
+      <table class="verdict-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th class="cost-col">COST of NOT Investing</th>
+            <th class="gain-col">RETURN from Investing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Global Productivity Impact</td>
+            <td class="cost-val">$8 trillion annual loss from poor health (WEF)</td>
+            <td class="gain-val">Up to 4:1 ROI from wellbeing (WEF)</td>
+          </tr>
+          <tr>
+            <td>Disengagement Cost</td>
+            <td class="cost-val">$10 trillion lost in 2025 (Gallup)</td>
+            <td class="gain-val">6:1 average wellness ROI (Zippia)</td>
+          </tr>
+          <tr>
+            <td>Indian Workforce Wellbeing</td>
+            <td class="cost-val">76% not thriving (Forrester/Indeed)</td>
+            <td class="gain-val">15–25% attrition reduction (SHRM India)</td>
+          </tr>
+          <tr>
+            <td>Employee Retention</td>
+            <td class="cost-val">52% actively job-seeking (Gallup)</td>
+            <td class="gain-val">2× less likely to leave (GPTW)</td>
+          </tr>
+          <tr>
+            <td>Leadership & Burnout</td>
+            <td class="cost-val">53% of managers burned out (Deloitte)</td>
+            <td class="gain-val">2× better business outcomes (Deloitte)</td>
+          </tr>
+          <tr>
+            <td>Productivity per Worker</td>
+            <td class="cost-val">11–14 hrs lost/month per stressed worker (NASSCOM)</td>
+            <td class="gain-val">WB100 index outperforms stock markets (WEF/Oxford)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CHART VIEW -->
+  <div id="viewChart" style="display:none">
+    <div class="chart-wrap">
+      <div class="chart-title">Cost of Neglect vs. Return on Investment — Side-by-Side</div>
+      <canvas id="verdictChart" height="300"></canvas>
+    </div>
+  </div>
+
+  <!-- SUMMARY VIEW -->
+  <div id="viewSummary" style="display:none">
+    <div class="grid-2">
+      <div>
+        <div style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--danger);margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          <span style="width:12px;height:12px;background:var(--danger);border-radius:3px;display:block"></span>
+          Cost of NOT Investing
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card" style="padding:18px 20px;border-left:3px solid var(--danger)">
+            <div style="font-size:22px;font-weight:800;color:var(--danger)">$8 Trillion</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">Annual global productivity loss from poor health (WEF)</div>
+          </div>
+          <div class="card" style="padding:18px 20px;border-left:3px solid var(--danger)">
+            <div style="font-size:22px;font-weight:800;color:var(--danger)">$10 Trillion</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">Lost from disengagement in 2025 (Gallup)</div>
+          </div>
+          <div class="card" style="padding:18px 20px;border-left:3px solid var(--danger)">
+            <div style="font-size:22px;font-weight:800;color:var(--danger)">76%</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">of Indian workers not thriving (Forrester/Indeed)</div>
+          </div>
+          <div class="card" style="padding:18px 20px;border-left:3px solid var(--danger)">
+            <div style="font-size:22px;font-weight:800;color:var(--danger)">53%</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">of managers are burned out (Deloitte, 2024)</div>
+          </div>
+          <div class="card" style="padding:18px 20px;border-left:3px solid var(--danger)">
+            <div style="font-size:22px;font-weight:800;color:var(--danger)">11–14 hrs</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">productive hours lost/month per stressed worker (NASSCOM)</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--success);margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          <span style="width:12px;height:12px;background:var(--success);border-radius:3px;display:block"></span>
+          Return FROM Investing
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card" style="padding:18px 20px;border-left:3px solid var(--success)">
+            <div style="font-size:22px;font-weight:800;color:var(--success)">4:1 ROI</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">From wellbeing investment (WEF)</div>
+          </div>
+          <div class="card" style="padding:18px 20px;border-left:3px solid var(--success)">
+            <div style="font-size:22px;font-weight:800;color:var(--success)">6:1 Average</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">Average wellness program ROI (Zippia, 2023)</div>
+          </div>
+          <div class="card" style="padding:18px 20px;border-left:3px solid var(--success)">
+            <div style="font-size:22px;font-weight:800;color:var(--success)">15–25%</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">Attrition reduction with financial wellness (SHRM India)</div>
+          </div>
+          <div class="card" style="padding:18px 20px;border-left:3px solid var(--success)">
+            <div style="font-size:22px;font-weight:800;color:var(--success)">2× better</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">Business outcomes with human performance focus (Deloitte)</div>
+          </div>
+          <div class="card" style="padding:18px 20px;border-left:3px solid var(--success)">
+            <div style="font-size:22px;font-weight:800;color:var(--success)">Outperforms</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">WB100 index consistently outperforms stock market indexes (WEF/Oxford)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:36px;font-size:16px">
+    The question is no longer whether organisations <strong>can afford</strong> to invest in wellbeing. The evidence is unambiguous: they <strong>cannot afford not to</strong>.
+  </div>
+
+  <!-- Final Chart -->
+  <div class="chart-wrap" style="margin-top:28px">
+    <div class="chart-title">Global ROI Evidence — Multi-Source Comparison</div>
+    <canvas id="finalChart" height="260"></canvas>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:20px">The Bottom Line</div>
+  <div class="footer-quote">
+    "Every rupee invested in a structured, evidence-based employee wellbeing program is not a cost line on a P&L. It is a <strong>strategic investment in human capital</strong> — the only asset that, when properly supported, appreciates over time."
+  </div>
+  <div style="width:60px;height:2px;background:linear-gradient(90deg,var(--gold),#F97316);margin:28px auto;border-radius:2px"></div>
+  <div class="footer-meta">HR Analytics · 10-Group Presentation · 2026</div>
+  <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:12px">
+    Sources: PLFS 2023-24 (NSO) · Forrester/Indeed 2023 · Deloitte 2022 & 2024 · WEF · GPTW India 2024 · SHRM India 2023 · Gallup 2026 · Wellhub/Gympass 2024 · Zippia/Wellable 2023 · NASSCOM
+  </div>
+</footer>
+</div>
+
+<!-- BACK TO TOP -->
+<button class="scroll-indicator" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ===== THEME TOGGLE =====
+const toggleBtn = document.getElementById('themeToggle');
+const root = document.documentElement;
+let dark = false;
+
+function applyTheme(isDark) {
+  dark = isDark;
+  root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  toggleBtn.textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('hrTheme', isDark ? 'dark' : 'light');
+  updateChartColors();
+}
+
+toggleBtn.addEventListener('click', () => applyTheme(!dark));
+
+const saved = localStorage.getItem('hrTheme');
+if (saved === 'dark') applyTheme(true);
+
+// ===== SCROLL OBSERVER =====
+const sections = document.querySelectorAll('.section:not(.visible)');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+sections.forEach(s => observer.observe(s));
+
+// ===== SCROLL TO TOP =====
+const scrollTop = document.getElementById('scrollTop');
+window.addEventListener('scroll', () => {
+  scrollTop.classList.toggle('show', window.scrollY > 400);
+  updateActiveNav();
+});
+
+// ===== NAV ACTIVE =====
+function updateActiveNav() {
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const sectionEls = ['hero','india','roi','research','psychology','cases','verdict'];
+  let current = 'hero';
+  sectionEls.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top < 100) current = id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}
+
+// ===== COUNTER ANIMATION =====
+function animateCounter(el) {
+  const target = parseFloat(el.dataset.target);
+  const suffix = el.dataset.suffix || '';
+  const duration = 1500;
+  const start = performance.now();
+  function update(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const val = target * ease;
+    el.textContent = (Number.isInteger(target) ? Math.round(val) : val.toFixed(1)) + suffix;
+    if (t < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !e.target.dataset.animated) {
+      e.target.dataset.animated = '1';
+      animateCounter(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-target]').forEach(el => counterObs.observe(el));
+
+// ===== PROGRESS BARS =====
+const progObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.progress-fill').forEach(bar => {
+        setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.chart-wrap').forEach(el => progObs.observe(el));
+
+// ===== CALCULATOR =====
+const empSlider = document.getElementById('empSlider');
+const attrSlider = document.getElementById('attrSlider');
+const costSlider = document.getElementById('costSlider');
+const empVal = document.getElementById('empVal');
+const attrVal = document.getElementById('attrVal');
+const costVal = document.getElementById('costVal');
+const savingsResult = document.getElementById('savingsResult');
+
+function calcSavings() {
+  const emp = parseInt(empSlider.value);
+  const attr = parseInt(attrSlider.value) / 100;
+  const cost = parseInt(costSlider.value);
+  const savings = emp * attr * cost; // in lakhs
+  empVal.textContent = emp.toLocaleString('en-IN');
+  attrVal.textContent = (attr * 100) + '%';
+  costVal.textContent = '₹' + costSlider.value + ' lakh';
+  const crore = savings / 100;
+  savingsResult.textContent = '₹' + crore.toLocaleString('en-IN', {maximumFractionDigits:0}) + ' Crore';
+}
+empSlider.addEventListener('input', calcSavings);
+attrSlider.addEventListener('input', calcSavings);
+costSlider.addEventListener('input', calcSavings);
+
+// ===== VIEW TOGGLE =====
+function switchView(type) {
+  document.getElementById('viewTable').style.display = type === 'table' ? 'block' : 'none';
+  document.getElementById('viewChart').style.display = type === 'chart' ? 'block' : 'none';
+  document.getElementById('viewSummary').style.display = type === 'summary' ? 'block' : 'none';
+  ['btnTable','btnChart','btnSummary'].forEach(id => {
+    document.getElementById(id).classList.toggle('active', id === 'btn' + type.charAt(0).toUpperCase() + type.slice(1));
+  });
+  if (type === 'chart') setTimeout(renderVerdictChart, 50);
+}
+
+// ===== CHART HELPERS =====
+function getThemeColor() {
+  return dark ? 'rgba(241,245,249,0.85)' : 'rgba(15,23,42,0.85)';
+}
+function getGridColor() {
+  return dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+}
+
+const chartDefaults = {
+  plugins: {
+    legend: { labels: { color: () => getThemeColor(), font: { family: 'Inter,-apple-system,sans-serif', size: 12 } } },
+    tooltip: { backgroundColor: dark ? '#1E293B' : '#fff', titleColor: '#D97706', bodyColor: dark ? '#94A3B8' : '#475569', borderColor: 'rgba(0,0,0,0.08)', borderWidth: 1, padding: 12, cornerRadius: 10 }
+  },
+  scales: {
+    x: { ticks: { color: () => getThemeColor() }, grid: { color: () => getGridColor() } },
+    y: { ticks: { color: () => getThemeColor() }, grid: { color: () => getGridColor() } }
+  }
+};
+
+let charts = {};
+
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function initCharts() {
+  const gold = '#D97706', blue = '#2563EB', green = '#059669', red = '#DC2626', purple = '#7C3AED';
+  const textColor = getThemeColor();
+  const gridColor = getGridColor();
+
+  // Wellbeing Donut
+  destroyChart('wellbeingDonut');
+  const ctx1 = document.getElementById('wellbeingDonut').getContext('2d');
+  charts['wellbeingDonut'] = new Chart(ctx1, {
+    type: 'doughnut',
+    data: {
+      labels: ['Thriving (24%)', 'Not Thriving (76%)'],
+      datasets: [{ data: [24, 76], backgroundColor: [gold, red], borderWidth: 0, hoverOffset: 8 }]
+    },
+    options: {
+      cutout: '70%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: '#1a2744', titleColor: gold, bodyColor: 'rgba(255,255,255,0.7)', cornerRadius: 10, padding: 12 }
+      }
+    }
+  });
+
+  // ROI Bar Chart
+  destroyChart('roiBar');
+  const ctx2 = document.getElementById('roiBar').getContext('2d');
+  charts['roiBar'] = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: ['WEF (4:1)', 'Zippia/Wellable (6:1)', 'Deloitte UK (£5:£1)', 'Wellhub/Gympass ($2:$1)'],
+      datasets: [{
+        label: 'Return per unit invested',
+        data: [4, 6, 5, 2],
+        backgroundColor: [gold+'CC', gold+'AA', gold+'88', gold+'66'],
+        borderColor: [gold, gold, gold, gold],
+        borderWidth: 2, borderRadius: 10, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => ` ${c.raw}x return on investment` }, backgroundColor: '#1a2744', titleColor: gold, bodyColor: 'rgba(255,255,255,0.7)', cornerRadius: 10, padding: 12 }
+      },
+      scales: {
+        y: { beginAtZero: true, max: 8, ticks: { color: textColor, callback: v => v + 'x' }, grid: { color: gridColor } },
+        x: { ticks: { color: textColor }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Burnout Bar
+  destroyChart('burnoutBar');
+  const ctx3 = document.getElementById('burnoutBar').getContext('2d');
+  charts['burnoutBar'] = new Chart(ctx3, {
+    type: 'bar',
+    data: {
+      labels: ['Workers Burned Out', 'Managers Burned Out', 'Better Outcomes (human focus)', 'Meet Financial Targets (HC ROI)'],
+      datasets: [{
+        label: '% / Multiplier',
+        data: [48, 53, 200, 210],
+        backgroundColor: [red+'CC', red+'99', green+'BB', green+'99'],
+        borderColor: [red, red, green, green],
+        borderWidth: 2, borderRadius: 8, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => c.dataIndex < 2 ? ` ${c.raw}% are burned out` : ` ${c.raw / 100}× more likely` }, backgroundColor: '#1a2744', titleColor: gold, bodyColor: 'rgba(255,255,255,0.7)', cornerRadius: 10, padding: 12 }
+      },
+      scales: {
+        x: { ticks: { color: textColor, callback: v => v > 100 ? (v/100)+'×' : v+'%' }, grid: { color: gridColor } },
+        y: { ticks: { color: textColor }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Final Chart
+  destroyChart('finalChart');
+  const ctx4 = document.getElementById('finalChart').getContext('2d');
+  charts['finalChart'] = new Chart(ctx4, {
+    type: 'bar',
+    data: {
+      labels: ['WEF ROI', 'Zippia Average ROI', 'Deloitte MH ROI', 'Wellhub ROI', 'SHRM Attrition Drop (min)', 'SHRM Attrition Drop (max)', 'GPTW Retention Lift'],
+      datasets: [{
+        label: 'Return / Improvement',
+        data: [4, 6, 5, 2, 15, 25, 50],
+        backgroundColor: [gold+'BB',gold+'BB',gold+'BB',gold+'BB',green+'BB',green+'BB',blue+'BB'],
+        borderColor: [gold,gold,gold,gold,green,green,blue],
+        borderWidth: 2, borderRadius: 8, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: '#1a2744', titleColor: gold, bodyColor: 'rgba(255,255,255,0.7)', cornerRadius: 10, padding: 12 }
+      },
+      scales: {
+        y: { ticks: { color: textColor }, grid: { color: gridColor } },
+        x: { ticks: { color: textColor, maxRotation: 30 }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+function renderVerdictChart() {
+  const gold = '#D97706', red = '#DC2626', green = '#059669';
+  const textColor = getThemeColor();
+  const gridColor = getGridColor();
+  destroyChart('verdictChart');
+  const ctx = document.getElementById('verdictChart').getContext('2d');
+  charts['verdictChart'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Productivity\nImpact', 'Disengagement\nCost', 'Indian\nWellbeing', 'Retention', 'Burnout\nRate', 'Productivity\nLoss'],
+      datasets: [
+        {
+          label: 'Cost of NOT Investing (scaled index)',
+          data: [80, 100, 76, 52, 53, 70],
+          backgroundColor: red + '88', borderColor: red, borderWidth: 2, borderRadius: 8
+        },
+        {
+          label: 'Return FROM Investing (scaled index)',
+          data: [80, 60, 25, 50, 53, 80],
+          backgroundColor: green + '88', borderColor: green, borderWidth: 2, borderRadius: 8
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { labels: { color: textColor, font: { size: 12 } } },
+        tooltip: { backgroundColor: '#1a2744', titleColor: gold, bodyColor: 'rgba(255,255,255,0.7)', cornerRadius: 10, padding: 12 }
+      },
+      scales: {
+        y: { ticks: { color: textColor }, grid: { color: gridColor } },
+        x: { ticks: { color: textColor }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+function updateChartColors() {
+  setTimeout(initCharts, 100);
+}
+
+// Init after load
+window.addEventListener('load', () => {
+  setTimeout(initCharts, 300);
+});
+
+// ===== NAV SMOOTH SCROLL =====
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+</body>
+</html>
