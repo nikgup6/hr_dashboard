@@ -8,17 +8,20 @@
 <style>
   /* ===== DESIGN TOKENS ===== */
   :root {
-    --bg: #F8FAFC;
-    --surface: #FFFFFF;
-    --surface-2: #F1F5F9;
-    --border: rgba(0,0,0,0.07);
-    --text-primary: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #94A3B8;
-    --accent: #2563EB;
-    --accent-2: #7C3AED;
-    --gold: #D97706;
-    --gold-light: #FEF3C7;
+    --bg: #ECEFF6;
+    --surface: rgba(255,255,255,0.72);
+    --surface-2: #E7EBF4;
+    --border: rgba(255,255,255,0.65);
+    --text-primary: #1F2A44;
+    --text-secondary: #5C6784;
+    --text-muted: #8D98B3;
+    --accent: #5B7CFA;
+    --accent-2: #D2B9FF;
+    --gold: #F07F64;
+    --gold-light: #FFE6DF;
+    --gloss-1: rgba(255,255,255,0.74);
+    --gloss-2: rgba(255,255,255,0.2);
+    --gloss-edge: rgba(255,255,255,0.9);
     --success: #059669;
     --success-light: #D1FAE5;
     --danger: #DC2626;
@@ -33,17 +36,20 @@
     --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   }
   [data-theme="dark"] {
-    --bg: #0F172A;
-    --surface: #1E293B;
-    --surface-2: #263349;
-    --border: rgba(255,255,255,0.07);
+    --bg: #0A1222;
+    --surface: rgba(18, 30, 52, 0.72);
+    --surface-2: rgba(28, 43, 71, 0.7);
+    --border: rgba(151,173,214,0.26);
     --text-primary: #F1F5F9;
-    --text-secondary: #94A3B8;
-    --text-muted: #64748B;
-    --accent: #38BDF8;
-    --accent-2: #A78BFA;
-    --gold: #F59E0B;
-    --gold-light: rgba(245,158,11,0.15);
+    --text-secondary: #B0BFD9;
+    --text-muted: #7D92B6;
+    --accent: #87A5FF;
+    --accent-2: #C9B2FF;
+    --gold: #FF9A7F;
+    --gold-light: rgba(255,154,127,0.16);
+    --gloss-1: rgba(34, 51, 84, 0.7);
+    --gloss-2: rgba(132, 156, 210, 0.12);
+    --gloss-edge: rgba(211, 226, 255, 0.36);
     --success: #10B981;
     --success-light: rgba(16,185,129,0.15);
     --danger: #EF4444;
@@ -58,12 +64,37 @@
   html { scroll-behavior: smooth; }
   body {
     font-family: -apple-system, 'Inter', BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: var(--bg);
+    background:
+      radial-gradient(900px 520px at 88% 16%, rgba(210, 185, 255, 0.34) 0%, rgba(210, 185, 255, 0) 62%),
+      radial-gradient(760px 480px at 10% 90%, rgba(240, 127, 100, 0.16) 0%, rgba(240, 127, 100, 0) 60%),
+      linear-gradient(180deg, #F1F4FA 0%, var(--bg) 52%, #E9EDF6 100%);
     color: var(--text-primary);
     transition: background 0.4s ease, color 0.4s ease;
     line-height: 1.6;
     min-height: 100vh;
     overflow-x: hidden;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(800px 420px at 14% -6%, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 70%),
+      linear-gradient(122deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 36%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  [data-theme="dark"] body {
+    background:
+      radial-gradient(940px 520px at 88% 10%, rgba(132, 92, 255, 0.2) 0%, rgba(132, 92, 255, 0) 65%),
+      radial-gradient(780px 420px at 8% 86%, rgba(26, 172, 168, 0.14) 0%, rgba(26, 172, 168, 0) 62%),
+      linear-gradient(180deg, #0C162B 0%, var(--bg) 52%, #091427 100%);
+  }
+  [data-theme="dark"] body::before {
+    background:
+      radial-gradient(900px 480px at 12% -10%, rgba(155, 180, 255, 0.13) 0%, rgba(155, 180, 255, 0) 72%),
+      linear-gradient(118deg, rgba(197, 218, 255, 0.09) 0%, rgba(197, 218, 255, 0) 40%);
   }
 
   /* ===== NAVBAR ===== */
@@ -71,14 +102,17 @@
     position: fixed; top: 0; left: 0; right: 0; z-index: 100;
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 32px; height: 64px;
-    background: rgba(248,250,252,0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border);
+    background: linear-gradient(145deg, rgba(255,255,255,0.82), rgba(241,245,253,0.64));
+    backdrop-filter: blur(18px) saturate(130%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    border-bottom: 1px solid rgba(255,255,255,0.92);
+    box-shadow: 0 10px 30px rgba(49, 60, 94, 0.08), inset 0 1px 0 rgba(255,255,255,0.8);
     transition: var(--transition);
   }
   [data-theme="dark"] .navbar {
-    background: rgba(15,23,42,0.85);
+    background: linear-gradient(145deg, rgba(18,30,52,0.84), rgba(20,36,62,0.68));
+    border-bottom: 1px solid rgba(205,224,255,0.22);
+    box-shadow: 0 12px 28px rgba(3,8,20,0.5), inset 0 1px 0 rgba(188,214,255,0.2);
   }
   .nav-brand {
     display: flex; align-items: center; gap: 10px;
@@ -96,6 +130,7 @@
   }
   .nav-links a {
     display: flex; align-items: center;
+    gap: 8px;
     padding: 6px 14px; border-radius: 8px;
     font-size: 13px; font-weight: 500;
     color: var(--text-secondary);
@@ -105,18 +140,39 @@
   }
   .nav-links a:hover, .nav-links a.active {
     color: var(--text-primary);
-    background: var(--surface-2);
+    background: linear-gradient(135deg, rgba(255,255,255,0.86), rgba(239,242,250,0.7));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 4px 12px rgba(73, 83, 118, 0.08);
   }
+  .nav-logo {
+    width: 18px; height: 18px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 8px rgba(70,80,112,0.16);
+  }
+  .nav-logo svg { width: 12px; height: 12px; display: block; }
+  .nav-logo.flag svg { width: 13px; height: 13px; }
+  .logo-india { background: linear-gradient(135deg, #F2A173, #F07F64); }
+  .logo-roi { background: linear-gradient(135deg, #6F8EFF, #5B7CFA); }
+  .logo-research { background: linear-gradient(135deg, #7BA2E7, #4E76C2); }
+  .logo-psych { background: linear-gradient(135deg, #89C9B4, #4BA58B); }
+  .logo-cases { background: linear-gradient(135deg, #BE95FF, #9A79DB); }
+  .logo-verdict { background: linear-gradient(135deg, #8EA0BF, #697B9E); }
   .nav-actions { display: flex; align-items: center; gap: 10px; }
   .theme-toggle {
     width: 40px; height: 40px; border-radius: 10px;
     border: 1px solid var(--border);
-    background: var(--surface);
+    background: linear-gradient(140deg, rgba(255,255,255,0.84), rgba(233,238,250,0.7));
     cursor: pointer; display: grid; place-items: center;
     font-size: 16px; transition: var(--transition);
     color: var(--text-secondary);
   }
-  .theme-toggle:hover { background: var(--surface-2); color: var(--text-primary); }
+  .theme-toggle:hover {
+    background: linear-gradient(140deg, rgba(255,255,255,0.95), rgba(226,232,247,0.8));
+    color: var(--text-primary);
+  }
 
   /* ===== LAYOUT ===== */
   .page { padding-top: 64px; }
@@ -188,7 +244,7 @@
     gap: 16px; margin-top: 56px;
   }
   .kpi-card {
-    background: var(--surface);
+    background: linear-gradient(150deg, rgba(255,255,255,0.84), rgba(244,247,255,0.6));
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 24px 20px;
@@ -196,6 +252,16 @@
     transition: var(--transition);
     position: relative; overflow: hidden;
     cursor: default;
+  }
+  .kpi-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -20%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(115deg, rgba(255,255,255,0.34), rgba(255,255,255,0) 72%);
+    pointer-events: none;
   }
   .kpi-card::before {
     content: ''; position: absolute;
@@ -229,12 +295,25 @@
 
   /* ===== CARDS ===== */
   .card {
-    background: var(--surface);
+    background: linear-gradient(160deg, var(--gloss-1), rgba(245,248,255,0.6));
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 32px;
     box-shadow: var(--shadow-md);
     transition: var(--transition);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 12%;
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gloss-edge), transparent);
   }
   .card:hover { box-shadow: var(--shadow-lg); }
   .card-dark {
@@ -285,7 +364,7 @@
 
   /* ===== RESEARCH CARDS ===== */
   .research-card {
-    background: var(--surface);
+    background: linear-gradient(150deg, rgba(255,255,255,0.8), rgba(244,247,255,0.63));
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
@@ -319,7 +398,7 @@
 
   /* ===== THEORY CARDS ===== */
   .theory-card {
-    background: var(--surface);
+    background: linear-gradient(150deg, rgba(255,255,255,0.82), rgba(244,247,255,0.62));
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden; box-shadow: var(--shadow-md);
@@ -392,8 +471,18 @@
   .verdict-table td.cost-val { color: var(--danger); font-weight: 600; }
   .verdict-table td.gain-val { color: var(--success); font-weight: 600; }
   .verdict-wrap {
-    background: var(--surface); border: 1px solid var(--border);
+    background: linear-gradient(160deg, rgba(255,255,255,0.84), rgba(243,247,255,0.62)); border: 1px solid var(--border);
     border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-md);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  [data-theme="dark"] .card,
+  [data-theme="dark"] .kpi-card,
+  [data-theme="dark"] .research-card,
+  [data-theme="dark"] .theory-card,
+  [data-theme="dark"] .chart-wrap,
+  [data-theme="dark"] .verdict-wrap {
+    box-shadow: 0 14px 34px rgba(2, 8, 22, 0.45), inset 0 1px 0 rgba(191, 212, 255, 0.12);
   }
 
   /* ===== BLOCKQUOTE ===== */
@@ -419,10 +508,23 @@
 
   /* ===== CHART CONTAINERS ===== */
   .chart-wrap {
-    background: var(--surface); border: 1px solid var(--border);
+    background: linear-gradient(165deg, rgba(255,255,255,0.86), rgba(244,248,255,0.64)); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 28px;
     box-shadow: var(--shadow-md);
     position: relative;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    overflow: hidden;
+  }
+  .chart-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.06) 45%, transparent 70%);
+    pointer-events: none;
+  }
+  [data-theme="dark"] .chart-wrap::before {
+    background: linear-gradient(120deg, rgba(170,195,255,0.16) 0%, rgba(170,195,255,0.03) 45%, transparent 72%);
   }
   .chart-title { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 20px; }
   .chart-canvas-wrap { position: relative; }
@@ -498,6 +600,56 @@
     .navbar { padding: 0 20px; }
     .footer { padding: 48px 24px; }
     .donut-group { grid-template-columns: 1fr; }
+
+    /* Make the differences/verdict section readable on mobile */
+    .verdict-wrap {
+      overflow: visible;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .verdict-table {
+      display: block;
+      width: 100%;
+    }
+    .verdict-table thead { display: none; }
+    .verdict-table tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .verdict-table tr {
+      display: block;
+      background: linear-gradient(150deg, var(--gloss-1), rgba(245,248,255,0.6));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .verdict-table td {
+      display: block;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      padding: 12px 14px;
+    }
+    .verdict-table td:first-child {
+      background: var(--surface-2);
+      font-size: 15px;
+      border-bottom-color: var(--border);
+    }
+    .verdict-table td.cost-val::before,
+    .verdict-table td.gain-val::before {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .verdict-table td.cost-val::before { content: 'Cost of Not Investing'; color: var(--danger); }
+    .verdict-table td.gain-val::before { content: 'Return from Investing'; color: var(--success); }
+    .verdict-table tr:last-child td:last-child { border-bottom: none; }
   }
   @media (max-width: 480px) {
     .hero-kpis { grid-template-columns: 1fr 1fr; }
@@ -550,12 +702,12 @@
     HR Analytics 2026
   </a>
   <ul class="nav-links">
-    <li><a href="#india" class="active">India Context</a></li>
-    <li><a href="#roi">ROI Numbers</a></li>
-    <li><a href="#research">Research</a></li>
-    <li><a href="#psychology">Psychology</a></li>
-    <li><a href="#cases">Case Studies</a></li>
-    <li><a href="#verdict">Verdict</a></li>
+    <li><a href="#india" class="active"><span class="nav-logo logo-india flag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4" width="18" height="16" rx="3" fill="#F3F3F3"/><path d="M3 8H21V6.5C21 5.12 19.88 4 18.5 4H5.5C4.12 4 3 5.12 3 6.5V8Z" fill="#F28C52"/><path d="M3 16H21V17.5C21 18.88 19.88 20 18.5 20H5.5C4.12 20 3 18.88 3 17.5V16Z" fill="#4CAF65"/><circle cx="12" cy="12" r="2" fill="#3259B8"/></svg></span><span>India Context</span></a></li>
+    <li><a href="#roi"><span class="nav-logo logo-roi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 17L10 12L13 15L19 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 9H19V14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>ROI Numbers</span></a></li>
+    <li><a href="#research"><span class="nav-logo logo-research" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="5" stroke="currentColor" stroke-width="2"/><path d="M15 15L19 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>Research</span></a></li>
+    <li><a href="#psychology"><span class="nav-logo logo-psych" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="8" r="2" fill="currentColor"/><circle cx="15" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="14" r="2" fill="currentColor"/><path d="M9 8H15M10 9.5L12 12M14 9.5L12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Psychology</span></a></li>
+    <li><a href="#cases"><span class="nav-logo logo-cases" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="8" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M9 8V7C9 5.9 9.9 5 11 5H13C14.1 5 15 5.9 15 7V8" stroke="currentColor" stroke-width="2"/></svg></span><span>Case Studies</span></a></li>
+    <li><a href="#verdict"><span class="nav-logo logo-verdict" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4V18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 8H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8.5 8L6.5 12H10.5L8.5 8Z" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8L13.5 12H17.5L15.5 8Z" stroke="currentColor" stroke-width="1.6"/><path d="M9 18H15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>Verdict</span></a></li>
   </ul>
   <div class="nav-actions">
     <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
@@ -569,7 +721,7 @@
     <span>HR Analytics · 10-Group Presentation · 2026</span>
   </div>
   <h1 class="hero-title">
-    Busting the<br>
+    Busting the
     <span class="strike">Myth</span><br>
     <span class="highlight">Wellbeing = Investment</span>
   </h1>
